@@ -2,8 +2,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from ._solver import Solver
-from sklearn.utils import check_array
+from ._solver import Solver, check_array_allow_nan
 from statsmodels.tsa.seasonal import seasonal_decompose
 
 
@@ -78,7 +77,7 @@ class SeasonalInterpolation(Solver):
         """
         X_original, missing_mask = self.prepare_input_data(X)
         observed_mask = ~missing_mask
-        X = check_array(X, force_all_finite=False)
+        X = check_array_allow_nan(X)
         if missing_mask.sum() == 0:
             warnings.warn(
                 "[Seasonal Interpolation] Warning: provided matrix doesn't contain any missing values."

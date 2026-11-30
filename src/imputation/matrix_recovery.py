@@ -5,7 +5,7 @@ from fancyimpute.common import generate_random_column_samples, masked_mae
 from fancyimpute.solver import Solver
 from numba import njit
 from numba.typed import List
-from sklearn.utils import check_array
+from ._solver import check_array_allow_nan
 from sklearn.decomposition import TruncatedSVD
 
 #Adapted from https://github.com/eXascaleInfolab/cdrec/blob/main/python/recovery.py
@@ -290,7 +290,7 @@ class CentroidRecovery(Solver):
         self.early_stopping_tolerance = early_stopping_tolerance
 
     def solve(self, X, missing_mask):
-        X = check_array(X, force_all_finite=False)
+        X = check_array_allow_nan(X)
         n, m = X.shape
         assert (
             self.truncation < m
@@ -379,7 +379,7 @@ class CentroidRecovery(Solver):
         inplace : bool
             Modify matrix or fill a copy
         """
-        X = check_array(X, force_all_finite=False)
+        X = check_array_allow_nan(X)
 
         if not inplace:
             X = X.copy()
@@ -444,7 +444,7 @@ class TruncatedSVDImputation(Solver):
         self.verbose = verbose
 
     def solve(self, X, missing_mask):
-        X = check_array(X, force_all_finite=False)
+        X = check_array_allow_nan(X)
         n, m = X.shape
         assert (
             self.rank < m

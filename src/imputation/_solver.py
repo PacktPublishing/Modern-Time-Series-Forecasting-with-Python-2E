@@ -14,7 +14,22 @@
 import warnings
 import numpy as np
 import logging
+import inspect
 from sklearn.utils import check_array
+
+# scikit-learn 1.6 renamed check_array's `force_all_finite` to `ensure_all_finite`
+# (the old name was removed in 1.8). Pick whichever keyword the installed version supports.
+_ALLOW_NAN_KW = (
+    "ensure_all_finite"
+    if "ensure_all_finite" in inspect.signature(check_array).parameters
+    else "force_all_finite"
+)
+
+
+def check_array_allow_nan(X, **kwargs):
+    """check_array that permits NaN/inf, compatible with old and new scikit-learn."""
+    kwargs[_ALLOW_NAN_KW] = False
+    return check_array(X, **kwargs)
 
 def generate_random_column_samples(column):
     col_mask = np.isnan(column)
@@ -103,7 +118,7 @@ class Solver(object):
         inplace : bool
             Modify matrix or fill a copy
         """
-        X = check_array(X, force_all_finite=False)
+        X = check_array_allow_nan(X)
 
         if not inplace:
             X = X.copy()
@@ -134,7 +149,7 @@ class Solver(object):
         Check to make sure that the input matrix and its mask of missing
         values are valid. Returns X and missing mask.
         """
-        X = check_array(X, force_all_finite=False)
+        X = check_array_allow_nan(X)
         if X.dtype != "f" and X.dtype != "d":
             X = X.astype(float)
 
